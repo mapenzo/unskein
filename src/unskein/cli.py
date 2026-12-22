@@ -20,6 +20,7 @@ from unskein.errors import ErrorKey, ExitCode, UnskeinError
 from unskein.graph.proof import ProofResult
 from unskein.graph.untangle import UntanglePlan
 from unskein.guide import usage_guide
+from unskein.html_pages import write_html_pages
 from unskein.i18n import Lang, detect_lang, t, translate_error
 from unskein.init_config import save_user_config, write_config
 from unskein.logging_setup import setup_logging
@@ -348,6 +349,35 @@ def config_save(
     _print_to_stderr(t("cli.config_saved", message_lang, path=str(target)))
     if settings.ai.api_key:
         _print_to_stderr(t("cli.config_saved_key", message_lang), style="yellow")
+
+
+@app.command()
+def html(
+    path: Annotated[Path, typer.Argument(help="Folder with Markdown reports.")] = Path("."),
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Folder for the pages (default: PATH/html)."),
+    ] = None,
+    lang: Annotated[
+        Literal["es", "en"] | None, typer.Option("--lang", help="Language of index and links.")
+    ] = None,
+) -> None:
+    """Turn a folder of saved reports into self-contained HTML pages with an index."""
+    message_lang = detect_lang(lang)
+    try:
+        result = write_html_pages(path, output, message_lang)
+    except UnskeinError as e:
+        _print_to_stderr(translate_error(e, message_lang), style="red")
+        raise typer.Exit(ExitCode.USAGE_ERROR) from e
+    _print_to_stderr(
+        t(
+            "cli.html_written",
+            message_lang,
+            path=str(result.output),
+            reports=result.reports,
+            index=str(result.index),
+        )
+    )
 
 
 @app.command()

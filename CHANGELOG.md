@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `unskein html [PATH]`: turns a folder of reports saved with `-o` into self-contained HTML
+  pages, one per `.md` report plus an `index.html` with the general metrics of each `scan`
+  report in one table and a link to every report. Pages link to the index and to the
+  previous and next report, follow the system's light or dark theme, scroll wide tables
+  inside the page, load nothing from the network and run no script. Everything that comes
+  from a report is escaped. `-o` picks the output folder (default `PATH/html`) and `--lang`
+  the language of the index and the links. No new dependency: the Markdown unskein writes
+  is rendered by its own small parser (`report/markup.py`), not a general Markdown one.
 - `untangle --prove`: applies the plan's cuts to a temporary copy of the project, analyzes
   the copy again and gives each cut a verdict (proven, not proven with a reason, broken).
   The lazy import, `TYPE_CHECKING`, postponing annotations (adds

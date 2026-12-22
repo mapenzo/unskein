@@ -1553,6 +1553,37 @@ exige que las dos guías nombren cada comando y cada opción larga (introspecci�
 los parámetros de typer), los cuatro códigos de salida y el mismo número de
 secciones: una flag nueva sin documentar rompe la CI.
 
+`unskein html [RUTA] [-o DIR] [--lang]` (`html_pages.py`, `report/markup.py`,
+`report/html.py`) no analiza nada: lee los `.md` que haya directamente en la carpeta
+(informes guardados con `-o`), en orden de nombre de archivo, y escribe en `RUTA/html`
+(o `-o`) una página por informe y un `index.html`. El idioma del índice y de la
+navegación sigue flag > `UNSKEIN_LANG` > locale (igual que `init` y `guide`); cada
+informe conserva el suyo.
+
+- `report/markup.py` entiende **solo el Markdown que emiten `report/markdown.py` y
+  `report/untangle.py`** (títulos, párrafos, tablas con alineación, listas con un nivel
+  de anidado y líneas de continuación, y en línea código, negrita y cursiva) y lo
+  convierte en bloques (`Heading`, `Paragraph`, `Table`, `BulletList`). No es un parser
+  de Markdown general y por eso no hace falta una dependencia: lo que no reconoce queda
+  como texto. No hay enlaces ni HTML en el dialecto, así que un informe no puede
+  introducir ninguno.
+- `report/html.py` convierte los bloques en HTML. Todo texto que viene de un informe
+  (nombres de módulos, rutas, lo que escribió el modelo) pasa por `html.escape`; los
+  nombres de archivo de los enlaces van además codificados con `urllib.parse.quote`.
+  Cada página es un documento completo con sus estilos dentro, sin scripts, fuentes ni
+  imágenes, y con una `Content-Security-Policy` (`default-src 'none'`) como segunda
+  barrera. Claro u oscuro con `prefers-color-scheme`; cada tabla va en un contenedor
+  con desplazamiento horizontal propio.
+- Índice: la tabla de cifras principales toma, de cada informe, su primera tabla si
+  tiene dos columnas (las «Métricas generales» de `scan`, en cualquier idioma) y la
+  pivota: una fila por informe, una columna por etiqueta en orden de aparición. Las
+  cifras se copian, no se recalculan. Los planes de `untangle` no tienen esa tabla y
+  solo aparecen en la lista de informes.
+- Salida determinista: mismas entradas y misma versión dan los mismos bytes (sin
+  fechas, saltos de línea `\n` en todas las plataformas). Errores de uso (código 1):
+  carpeta inexistente, sin informes `.md`, un informe cuya página se llamaría
+  `index.html`, o `-o` apuntando a un archivo.
+
 Flags de `scan`:
 
 | Flag | Propósito |
@@ -1754,9 +1785,13 @@ tests/
 │   ├── test_python_parser.py
 │   ├── test_reexport_resolution.py
 │   ├── test_graph_metrics.py
-│   └── test_report_markdown.py
+│   ├── test_report_markdown.py
+│   ├── test_report_markup.py     # el dialecto Markdown de los informes, en bloques
+│   ├── test_report_html.py       # bloques → HTML, escapado, página e índice
+│   └── test_html_pages.py        # carpeta de informes → páginas (errores, determinismo)
 ├── integration/
-│   └── test_cli_scan.py          # invoca `scan` end-to-end sobre fixtures reales
+│   ├── test_cli_scan.py          # invoca `scan` end-to-end sobre fixtures reales
+│   └── test_cli_html.py          # `html` sobre informes reales de las fixtures
 └── fixtures/
     ├── simple_project/            # proyecto sin ciclos, caso feliz
     ├── circular_imports/           # ciclo directo A→B→A

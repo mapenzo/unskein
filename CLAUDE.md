@@ -126,6 +126,7 @@ src/unskein/
 ├── init_config.py         # `unskein init` (plantilla comentada) y `unskein config save`
 ├── templates/unskein.toml # plantilla (viaja en el wheel)
 ├── guide.py               # `unskein guide`: guía de uso ES/EN de la versión instalada
+├── html_pages.py          # `unskein html`: carpeta de informes .md → páginas HTML + índice
 ├── guides/guide.{es,en}.md # la guía (viaja en el wheel; un test exige cada opción)
 ├── resources.py           # lectura de archivos del paquete (importlib.resources)
 ├── i18n.py                # diccionario ES/EN
@@ -167,7 +168,9 @@ src/unskein/
 │   └── prompts.py            # system prompt + construcción de prompts
 └── report/
     ├── markdown.py           # generación del reporte final
-    └── untangle.py           # informe del plan de `unskein untangle`
+    ├── untangle.py           # informe del plan de `unskein untangle`
+    ├── markup.py             # parser del Markdown propio de los informes (bloques y spans)
+    └── html.py               # bloques → páginas HTML autocontenidas e índice
 ```
 
 Layout `src/` deliberado (evita bugs de import en desarrollo, estándar actual
@@ -421,7 +424,7 @@ lenguajes):
 
 | Estado | Alcance |
 |---|---|
-| Publicado | Python, nivel módulo: dependencias, acoplamiento, ciclos al importar y acoplamiento oculto, hallazgos y capas, paquetes e impacto, `untangle`, reporte Markdown ES/EN, IA = resumen + problemas señalados (sin snippets) |
+| Publicado | Python, nivel módulo: dependencias, acoplamiento, ciclos al importar y acoplamiento oculto, hallazgos y capas, paquetes e impacto, `untangle`, reporte Markdown ES/EN y sus páginas HTML (`unskein html`), IA = resumen + problemas señalados (sin snippets) |
 | Próximamente | Más lenguajes: TypeScript/JavaScript primero, luego Java, vía tree-sitter |
 | También previsto | Recomendaciones con snippets de código, salida JSON |
 | Fase 2 | CVE + mapa de arquitectura completo |
