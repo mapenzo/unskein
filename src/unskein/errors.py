@@ -33,6 +33,8 @@ class ErrorKey(StrEnum):
         CONFIG_NOT_FOUND: The config file to save does not exist.
         RUN_NEEDS_PROVE: ``untangle --run`` was given without ``--prove``.
         PYTHON_NOT_FOUND: The interpreter given to ``untangle --python`` does not exist.
+        NO_REPORTS_FOUND: The folder given to ``unskein html`` holds no Markdown report.
+        REPORT_NAMED_INDEX: A report's page would overwrite the index of ``unskein html``.
     """
 
     PATH_NOT_FOUND = "path_not_found"
@@ -44,6 +46,8 @@ class ErrorKey(StrEnum):
     CONFIG_NOT_FOUND = "config_not_found"
     RUN_NEEDS_PROVE = "run_needs_prove"
     PYTHON_NOT_FOUND = "python_not_found"
+    NO_REPORTS_FOUND = "no_reports_found"
+    REPORT_NAMED_INDEX = "report_named_index"
 
 
 class UnskeinError(Exception):

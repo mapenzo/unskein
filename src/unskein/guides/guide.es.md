@@ -444,6 +444,42 @@ unskein, los 625 módulos de las marañas se importaron antes y después, sin re
 comprobación tardó unos 14 minutos (un subproceso por módulo, cada uno importando litellm),
 así que úsala cuando puedas esperar.
 
+## Páginas HTML: `html`
+
+```bash
+unskein scan servicios/api --no-ai -o informes/api-scan.md
+unskein untangle servicios/api -o informes/api-untangle.md
+unskein html informes
+```
+
+`unskein html [RUTA]` convierte los informes guardados con `-o` en páginas web: una página
+por cada archivo `.md` que haya directamente en la carpeta (por defecto, la actual), en
+orden de nombre de archivo, y un `index.html` que los lista todos. Abre `index.html` en un
+navegador.
+
+- **Índice**: una tabla con las métricas generales de cada informe de `scan` (módulos,
+  dependencias internas, ciclos, marañas, advertencias…), una fila por informe, y después
+  un enlace a cada informe, planes de desenredo incluidos. Las cifras se copian de cada
+  informe, no se vuelven a calcular; los informes en idiomas distintos tienen sus propias
+  columnas.
+- **Páginas**: el informe tal cual, con sus tablas y listas, y enlaces al índice y al
+  informe anterior y siguiente. Una tabla ancha se desplaza en horizontal dentro de la
+  página.
+- **Autocontenidas**: cada página lleva sus estilos, no carga nada de la red y no ejecuta
+  ningún script, así que se puede abrir sin conexión, adjuntar a un correo o guardar como
+  artefacto de CI. El tema claro u oscuro sigue al sistema. Los nombres de módulos y las
+  rutas se muestran como texto, nunca se interpretan como HTML.
+
+| Opción | Qué hace |
+|---|---|
+| `RUTA` | Carpeta con los informes guardados (por defecto, la actual). |
+| `-o`, `--output DIR` | Carpeta donde escribir las páginas (por defecto, `RUTA/html`). Las páginas que ya existan se sobrescriben. |
+| `--lang es\|en` | Idioma del índice y de los enlaces entre páginas. Cada informe conserva el idioma en que se guardó. |
+
+Representa el Markdown que escribe unskein; no es un conversor de Markdown general. Un
+informe llamado `index.md` se rechaza, porque su página sustituiría al índice. Al
+ejecutarlo de nuevo salen los mismos archivos, byte a byte.
+
 ## Excluir rutas
 
 Se combinan tres orígenes; ninguno sustituye a los demás:
@@ -626,7 +662,7 @@ llega en el idioma del informe.
 | Código | Significado |
 |---|---|
 | `0` | Análisis completado, sin problemas de severidad `high`. |
-| `1` | Error de uso: ruta inválida, sin archivos `.py`, config inválida, archivo existente en `init`. |
+| `1` | Error de uso: ruta inválida, sin archivos `.py`, config inválida, archivo existente en `init`, sin informes para `html`. |
 | `2` | Análisis completado y la IA señaló un problema de severidad `high`. |
 | `3` | Error interno (un bug): se muestra el traceback completo. Por favor, repórtalo. |
 

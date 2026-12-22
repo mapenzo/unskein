@@ -231,10 +231,16 @@ unskein scan . --no-ai                         # metrics only, no LLM call
 unskein scan . --exclude "migrations/"        # skip paths (repeatable)
 unskein scan . --min-severity medium           # hide low-severity findings
 unskein scan . -o report.md                    # also save the report as Markdown
+unskein html reports/                          # saved reports as HTML pages with an index
 unskein scan . --lang es                       # informe en español
 unskein scan . --star-fixes                    # the explicit import for each `from x import *`
 unskein scan . --api-leaks                     # imports that reach into what a package keeps internal
 ```
+
+`unskein html` reads a folder of reports saved with `-o` and writes one self-contained
+HTML page per report plus an `index.html` with the general metrics of each `scan` side by
+side. The pages load nothing from the network and run no script, so they work offline, as
+an e-mail attachment or as a CI artifact.
 
 Paths in `.gitignore` are skipped automatically. To exclude code that *is* tracked in
 git, such as generated files, list it in a `.unskeinignore` file with the same syntax.
@@ -314,7 +320,7 @@ on your machine and stay there. API keys never appear in logs or reports.
 
 | Status | Scope |
 |---|---|
-| **Available** | Python: module-level graph, coupling metrics, import-time cycles and hidden coupling, architecture findings and layer checks, package overview and impact, untangle plan, Markdown report in English or Spanish, optional AI interpretation |
+| **Available** | Python: module-level graph, coupling metrics, import-time cycles and hidden coupling, architecture findings and layer checks, package overview and impact, untangle plan, Markdown report in English or Spanish, HTML pages of saved reports, optional AI interpretation |
 | **Coming soon** | Support for other languages |
 | Also planned | Code suggestions in AI recommendations, JSON output |
 | Later | CVE analysis and a full architecture map |

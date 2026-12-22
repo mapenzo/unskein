@@ -432,6 +432,39 @@ unskein, all 625 modules of the tangles imported before and after, with no regre
 check took about 14 minutes (one subprocess per module, each importing litellm), so use it
 when you can afford the wait.
 
+## HTML pages: `html`
+
+```bash
+unskein scan services/api --no-ai -o reports/api-scan.md
+unskein untangle services/api -o reports/api-untangle.md
+unskein html reports
+```
+
+`unskein html [PATH]` turns the reports saved with `-o` into web pages: one page per `.md`
+file directly inside the folder (default: the current folder), in file-name order, and an
+`index.html` that lists them all. Open `index.html` in a browser.
+
+- **Index**: a table with the general metrics of each `scan` report (modules, internal
+  dependencies, cycles, tangles, warnings…), one row per report, then a link to every
+  report, untangle plans included. The figures are copied from each report, not computed
+  again; reports in different languages get their own columns.
+- **Pages**: the report as it is, with its tables and lists, and links to the index and to
+  the previous and next report. A wide table scrolls sideways inside the page.
+- **Self-contained**: each page carries its own styles, loads nothing from the network and
+  runs no script, so it can be opened offline, attached to an e-mail or kept as a CI
+  artifact. Light or dark follows the system. Module names and paths are shown as text,
+  never interpreted as HTML.
+
+| Option | What it does |
+|---|---|
+| `PATH` | Folder with the saved reports (default: current folder). |
+| `-o`, `--output DIR` | Folder to write the pages to (default: `PATH/html`). Existing pages are overwritten. |
+| `--lang es\|en` | Language of the index and the links between pages. Each report keeps the language it was saved in. |
+
+It renders the Markdown unskein writes; it is not a general Markdown converter. A report
+named `index.md` is refused, because its page would replace the index. Running it again
+gives the same files, byte for byte.
+
 ## Excluding paths
 
 Three sources are combined; none replaces the others:
@@ -608,7 +641,7 @@ without the AI section and says why. The answer comes in the report language.
 | Code | Meaning |
 |---|---|
 | `0` | Analysis done, no `high` severity problem. |
-| `1` | Usage error: bad path, no `.py` files, invalid config, existing file in `init`. |
+| `1` | Usage error: bad path, no `.py` files, invalid config, existing file in `init`, no reports for `html`. |
 | `2` | Analysis done and the AI flagged a `high` severity problem. |
 | `3` | Internal error (a bug): the full traceback is shown. Please report it. |
 
